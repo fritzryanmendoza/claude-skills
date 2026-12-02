@@ -18,13 +18,30 @@ The two things that make this genuinely hard to get right, and that this skill e
 
 Before generating anything, make sure you've actually seen the diff — run `git status` and `git diff` (or `git diff --staged`) yourself rather than assuming. If the user described changes but you haven't made or reviewed them yet, do that first. A good branch name, commit message, and PR summary all depend on knowing exactly what changed.
 
-### 2. Generate the branch name and commit message
+### 2. Record the base branch — it's the branch you're on now
+
+The PR's base is **whatever branch is checked out when this skill starts**. On `dev`, the base is `dev`. On `master`, the base is `master`. On `master-copy`, the base is `master-copy`. The same goes for any other branch. Never swap in the repo's default branch, `dev`, or any other branch, and don't guess the base from naming conventions or recent PRs.
+
+Record it **before** creating the new branch, because `git checkout -b` replaces it as the current branch:
+
+```bash
+git branch --show-current
+```
+
+Note the printed name and use it as `<base-branch>` in step 5. Shell variables don't carry over between separate tool calls, so write the name into the command itself.
+
+- If the command prints nothing (detached HEAD), stop and ask the user which base to use.
+- Check that the base exists on the remote with `git ls-remote --exit-code --heads origin <base-branch>`. If it doesn't, stop and report it, because a PR can't target a branch GitHub doesn't have.
+- If `git rev-list --count origin/<base-branch>..<base-branch>` is not `0`, the local base has unpushed commits, and they will show up in the PR. Tell the user before pushing.
+- Always pass `--base <base-branch>` to `gh pr create`. Without it, `gh` targets the repo's default branch, which is exactly what this step prevents.
+
+### 3. Generate the branch name and commit message
 
 - **Branch name**: short, kebab-case, descriptive of the change — e.g. `fix-date-formatting-bug`, `add-retry-logic-to-fetch`. Prefix with `feat/`, `fix/`, or `chore/` if the repo's existing branches follow that convention (check with `git branch -a` if unsure).
 - **Commit message**: a concise imperative summary line (~50 chars), optionally followed by a blank line and further detail. Follow the repo's existing commit style if one is apparent from `git log --oneline -10`.
 - **PR summary**: a clear, bulleted list of what changed and why. Group related changes; skip trivial ones like formatting-only diffs unless that's the whole PR.
 
-### 3. Write commit message and PR body to temp files — never inline
+### 4. Write commit message and PR body to temp files — never inline
 
 This is the step that most often goes wrong, so treat it as a hard rule rather than a style preference: multi-line markdown, backticks, or complex quoting passed as an inline shell argument (e.g. `git commit -m "fixed \`formatDate\`..."`) gets mangled by the shell. Instead:
 
@@ -46,24 +63,24 @@ Then reference the files instead of inlining the content:
 
 ```bash
 git commit -F /tmp/commit_msg.txt
-gh pr create --body-file=/tmp/pr_body.md --title "<PR title>"
+gh pr create --base <base-branch> --body-file=/tmp/pr_body.md --title "<PR title>"
 ```
 
-### 4. Create the branch, commit, and PR
+### 5. Create the branch, commit, and PR
 
-Typical sequence (adapt as needed for the repo's actual base branch and remote):
+Typical sequence, where `<base-branch>` is the branch recorded in step 2:
 
 ```bash
 git checkout -b <branch-name>
 git add <files>
 git commit -F /tmp/commit_msg.txt
 git push -u origin <branch-name>
-gh pr create --title "<PR title>" --body-file=/tmp/pr_body.md
+gh pr create --base <base-branch> --title "<PR title>" --body-file=/tmp/pr_body.md
 ```
 
 `gh pr create` prints the PR URL to stdout on success — capture it, since that's the one thing the user needs back.
 
-### 5. Clean up temp files
+### 6. Clean up temp files
 
 Once the command chain has succeeded, remove the temp files:
 
@@ -75,7 +92,7 @@ Skip this if any step failed — leave the files in place so you (or the user) c
 
 ## Output rules
 
-Your final response to the user should contain the deliverables and nothing else — no "Sure, I'll get started" preamble, no "Let me know if you need anything else" close. Start directly with the branch name, then the commit message, then the summary, then the PR URL once it exists.
+Your final response to the user should contain the deliverables and nothing else — no "Sure, I'll get started" preamble, no "Let me know if you need anything else" close. Start directly with the branch name, then the base branch, then the commit message, then the summary, then the PR URL once it exists.
 
 Formatting constraints, because this output may be parsed or copy-pasted into other tools:
 
@@ -88,6 +105,8 @@ Formatting constraints, because this output may be parsed or copy-pasted into ot
 
 ```
 Branch: `fix-timezone-offset-bug`
+
+Base: `dev`
 
 Commit: `fix(dates): correct timezone offset calculation in formatDate`
 
