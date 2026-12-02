@@ -8,6 +8,7 @@ Custom skills for [Claude Code](https://claude.com/claude-code). These live at
 | `gauntlet-loop` | Turns a goal into a paste-ready builder/critic "gauntlet loop" prompt. |
 | `review` | Structured code review with prioritized `[P0]`–`[P3]` findings. |
 | `safe-pr-creator` | Branch + commit + PR via `gh`, safe with multi-line messages. |
+| `eod-report` | EOD report lines from today's work, a branch, or a PR, in the `o<TAB>… (Done)` format. |
 
 ## Install on a new machine
 
@@ -22,7 +23,7 @@ git clone https://github.com/fritzryanmendoza/claude-skills.git ~/.claude/skills
 
 Windows path: `C:\Users\<you>\.claude\skills\`
 
-Verify with `/gauntlet-loop`, `/review`, or `/safe-pr-creator` in a new session.
+Verify with `/gauntlet-loop`, `/review`, `/safe-pr-creator`, or `/eod-report` in a new session.
 
 ## Pull later updates
 
