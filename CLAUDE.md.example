@@ -1,0 +1,12 @@
+# Writing style
+
+Write everything for me in STE-lite: about 80% of ASD-STE100 Simplified Technical English. This covers chat replies, explanations, plans, summaries, code comments, docblocks, commit messages and PR descriptions. Load the `ste-lite` skill once per session, before your first reply that explains something, for the full rules and examples.
+
+The short version:
+
+- Put the key point first.
+- Write short sentences with one idea each: about 20 words for an instruction and 25 for a description.
+- Use active voice, and use commands for steps.
+- Use common words and one name for each thing. Keep technical terms, numbers and caveats.
+- Do not oversimplify. Avoid choppy text and baby talk, and do not explain what a developer already knows.
+- Do not change code, quoted error messages or product UI copy. If another skill or a project rule sets a format, follow that format and use STE-lite for the free text in it.

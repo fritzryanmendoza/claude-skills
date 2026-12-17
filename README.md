@@ -9,6 +9,7 @@ Custom skills for [Claude Code](https://claude.com/claude-code). These live at
 | `review` | Structured code review with prioritized `[P0]`–`[P3]` findings. |
 | `safe-pr-creator` | Branch + commit + PR via `gh`, safe with multi-line messages. |
 | `eod-report` | EOD report lines from today's work, a branch, or a PR, in the `o<TAB>… (Done)` format. |
+| `ste-lite` | Simple, clear English (about 80% of ASD-STE100) for replies, code comments, commits and PRs. |
 
 ## Install on a new machine
 
@@ -23,7 +24,7 @@ git clone https://github.com/fritzryanmendoza/claude-skills.git ~/.claude/skills
 
 Windows path: `C:\Users\<you>\.claude\skills\`
 
-Verify with `/gauntlet-loop`, `/review`, `/safe-pr-creator`, or `/eod-report` in a new session.
+Verify with `/gauntlet-loop`, `/review`, `/safe-pr-creator`, `/eod-report`, or `/ste-lite` in a new session.
 
 ## Pull later updates
 
@@ -38,4 +39,12 @@ Copy it one level up if you want the same defaults:
 
 ```bash
 cp ~/.claude/skills/settings.json.example ~/.claude/settings.json
+```
+
+`CLAUDE.md.example` holds the preferred `~/.claude/CLAUDE.md`. It turns on
+`ste-lite` in every session, so replies and code comments use simple English
+without typing `/ste-lite`:
+
+```bash
+cp ~/.claude/skills/CLAUDE.md.example ~/.claude/CLAUDE.md
 ```
